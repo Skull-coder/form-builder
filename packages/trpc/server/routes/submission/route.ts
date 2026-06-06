@@ -1,6 +1,6 @@
-import { publicProcedure, router } from "../../trpc";
+import { publicProcedure, authenticatedProcedure, router } from "../../trpc";
 import { generatePath } from "../../utils/path-generator";
-import { SubmitFormInputModel, SubmitFormOutputModel } from "./model";
+import { SubmitFormInputModel, SubmitFormOutputModel, GetSubmissionsInputModel, GetSubmissionsOutputModel } from "./model";
 import { submissionService } from "../../services";
 
 const TAGS = ["Submissions"];
@@ -19,6 +19,22 @@ export const submissionRouter = router({
     .output(SubmitFormOutputModel)
     .mutation(async ({ input }) => {
       const result = await submissionService.submitForm(input);
+      return result;
+    }),
+
+  getSubmissions: authenticatedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: getPath("/{formId}/getSubmissions"),
+        tags: TAGS,
+        protect: true,
+      },
+    })
+    .input(GetSubmissionsInputModel)
+    .output(GetSubmissionsOutputModel)
+    .query(async ({ input, ctx }) => {
+      const result = await submissionService.getFormSubmissions(input, ctx.user.id);
       return result;
     }),
 });

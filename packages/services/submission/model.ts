@@ -10,3 +10,9 @@ export const submitFormInput = z.object({
 })
 
 export type SubmitFormInput = z.infer<typeof submitFormInput>
+
+export const getFormSubmissionsInput = z.object({
+    formId: z.string().describe("id of the form"),
+})
+
+export type GetFormSubmissionsInput = z.infer<typeof getFormSubmissionsInput>

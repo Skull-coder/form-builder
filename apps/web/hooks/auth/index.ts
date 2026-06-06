@@ -1,61 +1,33 @@
+"use client";
+
 import { trpc } from "~/trpc/client";
+import { useRouter } from "next/navigation";
 
-export const useSignup = () => {
-  const utils = trpc.useUtils();
-
-  const {
-    mutateAsync: createUserWithEmailAndPasswordAsync,
-    error,
-    isIdle,
-    isError,
-  } = trpc.auth.createUserWithEmailAndPassword.useMutation({
+export function useSignup() {
+  const router = useRouter();
+  const mutation = trpc.auth.createUserWithEmailAndPassword.useMutation({
     onSuccess: () => {
-      utils.auth.loggedInUserInfo.invalidate();
+      router.push("/dashboard");
     },
   });
 
-  return {
-    createUserWithEmailAndPasswordAsync,
-  };
-};
+  return mutation;
+}
 
-export const useLogin = () => {
-
-  const utils = trpc.useUtils();
-
-
-  const {
-    mutateAsync: signinUserWithEmailAndPasswordAsync,
-    error,
-    isError,
-    isSuccess,
-    isIdle,
-    isPaused,
-  } = trpc.auth.signinUserWithEmailAndPassword.useMutation({
-    onSuccess: async()=>{
-      utils.auth.loggedInUserInfo.invalidate()
-    }
+export function useLogin() {
+  const router = useRouter();
+  const mutation = trpc.auth.signinUserWithEmailAndPassword.useMutation({
+    onSuccess: () => {
+      router.push("/dashboard");
+    },
   });
 
-  return {
-    signinUserWithEmailAndPasswordAsync,
-  };
-};
+  return mutation;
+}
 
-export const getUser = () => {
-  const {
-    data: user,
-    error,
-    isError,
-    isSuccess,
-    isPaused,
-    status,
-    dataUpdatedAt,
-    fetchStatus
-  } = trpc.auth.loggedInUserInfo.useQuery(undefined, { staleTime: 5 * 60 * 1000 });
-
-
-  return {
-    user,
-  };
-};
+export function useMe() {
+  return trpc.auth.loggedInUserInfo.useQuery(undefined, {
+    retry: false,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+}

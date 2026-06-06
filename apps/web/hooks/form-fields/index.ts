@@ -1,107 +1,47 @@
+"use client";
+
 import { trpc } from "~/trpc/client";
 
-export const useCreateFormField = () => {
-  const utils = trpc.useUtils();
-
-  const {
-    mutateAsync: createFormFieldAsync,
-    error,
-    isIdle,
-    isError,
-    isLoading,
-  } = trpc.formFields.createFormField.useMutation({
-    onSuccess: () => {
-      utils.formFields.getFormFields.invalidate();
-    },
-  });
-
-  return {
-    createFormFieldAsync,
-    isIdle,
-    isLoading,
-    isError,
-    error,
-  };
-};
-
-export const useGetFormFields = (formId: string) => {
-  const {
-    data: formFields,
-    error,
-    isError,
-    isLoading,
-    isSuccess,
-    isPaused,
-    status,
-    dataUpdatedAt,
-    fetchStatus,
-  } = trpc.formFields.getFormFields.useQuery(
+export function useGetFormFields(formId: string) {
+  return trpc.formFields.getFormFields.useQuery(
     { formId },
-    { staleTime: 5 * 60 * 1000 }
+    { enabled: !!formId, staleTime: 1000 * 30 }
   );
+}
 
-  return {
-    formFields,
-    isLoading,
-    isError,
-    error,
-    status,
-  };
-};
-
-export const useUpdateFormField = () => {
+export function useCreateFormField() {
   const utils = trpc.useUtils();
-
-  const {
-    mutateAsync: updateFormFieldAsync,
-    error,
-    isIdle,
-    isError,
-  } = trpc.formFields.updateFormField.useMutation({
-    onSuccess: () => {
-      utils.formFields.getFormFields.invalidate();
+  return trpc.formFields.createFormField.useMutation({
+    onSuccess: (_data, vars) => {
+      void utils.formFields.getFormFields.invalidate({ formId: vars.formId });
     },
   });
+}
 
-  return {
-    updateFormFieldAsync,
-  };
-};
-
-export const useDeleteFormField = () => {
+export function useUpdateFormField() {
   const utils = trpc.useUtils();
-
-  const {
-    mutateAsync: deleteFormFieldAsync,
-    error,
-    isIdle,
-    isError,
-  } = trpc.formFields.deleteFormField.useMutation({
-    onSuccess: () => {
-      utils.formFields.getFormFields.invalidate();
+  return trpc.formFields.updateFormField.useMutation({
+    onSuccess: (data) => {
+      void utils.formFields.getFormFields.invalidate({ formId: data.formId });
     },
   });
+}
 
-  return {
-    deleteFormFieldAsync,
-  };
-};
-
-export const useReorderFormFields = () => {
+export function useDeleteFormField() {
   const utils = trpc.useUtils();
-
-  const {
-    mutateAsync: reorderFormFieldsAsync,
-    error,
-    isIdle,
-    isError,
-  } = trpc.formFields.reorderFormFields.useMutation({
-    onSuccess: () => {
-      utils.formFields.getFormFields.invalidate();
+  return trpc.formFields.deleteFormField.useMutation({
+    onSuccess: (_data, _vars, _context) => {
+      // invalidate all form-fields queries since we don't have formId on delete output
+      void utils.formFields.invalidate();
     },
   });
+}
 
-  return {
-    reorderFormFieldsAsync,
-  };
-};
+export function useReorderFormFields() {
+  const utils = trpc.useUtils();
+  return trpc.formFields.reorderFormFields.useMutation({
+    onSuccess: (_data, vars) => {
+      void utils.formFields.getFormFields.invalidate({ formId: vars.formId });
+    },
+  });
+}

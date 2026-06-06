@@ -18,4 +18,42 @@ export const SubmitFormOutputModel = z.object({
 });
 
 export type SubmitFormInput = z.infer<typeof SubmitFormInputModel>;
-export type SubmitFormOutput = z.infer<typeof SubmitFormOutputModel>;   
+export type SubmitFormOutput = z.infer<typeof SubmitFormOutputModel>;
+
+export const GetSubmissionsInputModel = z.object({
+  formId: z.string().describe("id of the form"),
+});
+
+export const GetSubmissionsOutputModel = z.object({
+  fields: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        labelKey: z.string(),
+        type: z.string(),
+        index: z.number(),
+      })
+    )
+    .describe("form fields sorted by index"),
+  submissions: z
+    .array(
+      z.object({
+        id: z.string(),
+        createdAt: z.date(),
+        responses: z
+          .array(
+            z.object({
+              fieldId: z.string(),
+              labelKey: z.string(),
+              value: z.string(),
+            })
+          )
+          .describe("responses for this submission"),
+      })
+    )
+    .describe("all submissions for the form"),
+});
+
+export type GetSubmissionsInput = z.infer<typeof GetSubmissionsInputModel>;
+export type GetSubmissionsOutput = z.infer<typeof GetSubmissionsOutputModel>;
